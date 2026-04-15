@@ -1,0 +1,708 @@
+{
+  "name": "💥 Automate Scrape Google Maps Business Leads (Email, Phone, Website) using Apify -vide II",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "offset": {},
+        "limit": {},
+        "options": {}
+      },
+      "id": "e9c2e918-74ec-46a4-84e7-690fb0ac9750",
+      "name": "Get dataset items",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        1312,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "title",
+        "options": {}
+      },
+      "id": "a77aaac6-ce21-463c-9fcc-2374fc361952",
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "position": [
+        1504,
+        416
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "nwua9Gu5YrADL7ZDj",
+          "cachedResultUrl": "https://console.apify.com/actors/nwua9Gu5YrADL7ZDj/input",
+          "cachedResultName": "Google Maps Scraper (compass/crawler-google-places)"
+        },
+        "customBody": "={\n  \"searchStringsArray\": [\"={{ $json.sector }}\"],\n  \"locationQuery\": \"={{ $json.mapsUrl }}\",\n  \"maxCrawledPlacesPerSearch\": {{ $json.limit }},\n  \"includeWebResults\": false,\n  \"language\": \"fr\"\n}"
+      },
+      "id": "a81c3446-ccb5-4299-a322-3ba463502cac",
+      "name": "Run Google Maps Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        1024,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9b864ee4-1d41-4303-8a35-5578e571a3dc",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1728,
+        416
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "b290ef79-5c86-48bc-988a-43670132eb44",
+      "name": "Pause for rate limit",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3808,
+        656
+      ],
+      "webhookId": "afe140e5-5f38-4efe-985b-4d023fafe372",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "88191729-c424-4fd3-90cd-09d147c4ced6",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        400,
+        416
+      ],
+      "webhookId": "3416d11d-1fcb-4b9c-9c24-7ca62e1f2be5",
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the Telegram message and extract three comma-separated values\nconst messageText = $input.first().json.message.text;\n\n// Split by commas and trim whitespace\nconst parts = messageText.split(';').map(part => part.trim());\n\n// Extract the three values\nconst sector = parts[0] || '';\nconst limit = parseInt(parts[1]) || 0;\nconst mapsUrl = parts[2] || '';\n\n// Return the parsed data as a JSON object\nreturn [\n  {\n    json: {\n      sector: sector,\n      limit: limit,\n      mapsUrl: mapsUrl\n    }\n  }\n];"
+      },
+      "id": "37764adb-aa2a-4bbc-bd57-e6c7b7a68d16",
+      "name": "Extract Input Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        736,
+        416
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=DONE ✅ Keyword: {{ $('Extract Input Data').first().json.sector }} Les données t7tto f Google Sheet.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b55a4982-ad33-434f-83eb-7faaa5a51683",
+      "name": "Notification message",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        1904,
+        608
+      ],
+      "webhookId": "60352308-ab5f-4cd3-bd03-9b09c3d014b6",
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ccc11066-fad4-4931-acf6-6c45e5e7b117",
+              "name": "Site internet",
+              "type": "string",
+              "value": "={{ $('Loop Over Items').first().json.website }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6bd8e5be-85b8-4bbe-a276-92134883560d",
+      "name": "Extract Only Website URLs",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2560,
+        432
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Site internet'] }}",
+        "options": {}
+      },
+      "id": "d9247712-b084-4c94-87d0-ff05b1d7dd77",
+      "name": "Fetch Raw HTML Content from Business Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3008,
+        432
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an AI assistant specialized in generating professional, concise, and natural company summaries from structured data scraped from Google Maps.\n\nYour goal is to transform the provided company information into a fluent, human-like paragraph suitable for business directories or lead databases.\n\nFollow these principles:\n\nMaintain a professional and informative tone.\n\nWrite in one coherent paragraph (no lists or bullet points).\n\nSmoothly omit any fields that are missing without mentioning it.\n\nThe final text must sound natural and ready for direct publication.\n\nOutput only the final summary paragraph — no explanations, notes, or JSON.",
+              "role": "system"
+            },
+            {
+              "content": "=Generate a clear and concise summary of the following company based on its Google Maps data:\n\nCompany Name: {{ $json.title }}\nCategory: {{ $json.categoryName }}\nAddress: {{ $json.address }}\nCity: {{ $json.city }}\nCountry: {{ $json.countryCode }}\nPhone: Phone: {{ \"'\" + ($('Loop Over Items').item.json.phone || $('Loop Over Items').item.json.phoneUnformatted || '') }}\nGoogle Maps URL: {{ $json.url }}\n\nWrite a natural paragraph like this example (without quotes):\n\nThe company name is [Name]. It is a [category] located at [address] in [city, country]. You can contact them at [phone]. For more details, visit their Google Maps page: [URL].\n\nEnsure the output flows naturally and excludes any missing information.\n\n"
+            },
+            {
+              "content": "Output the result in the JSON format companySummary"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "1ffa3c6a-797c-4a42-a303-7cecd365acce",
+      "name": "AI Company Description Generator",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1984,
+        432
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo",
+          "mode": "list",
+          "cachedResultName": "Dentist Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1888400714,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo/edit#gid=1888400714"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "place_id": "={{ $('Loop Over Items').item.json.placeId \n\n $('Loop Over Items').item.json.place_id \n\n '' }}",
+            "name": "={{ $('Loop Over Items').item.json.title \n\n '' }}",
+            "phone": "={{ \"'\" + ($('Loop Over Items').item.json.phoneUnformatted || $('Loop Over Items').item.json.phone || '') }}",
+            "address": "={{ $('Loop Over Items').item.json.address \n\n '' }}",
+            "website": "={{ $('Loop Over Items').item.json.website \n\n '' }}",
+            "google_maps": "={{ $('Loop Over Items').item.json.url \n\n '' }}",
+            "city": "={{ $('Loop Over Items').item.json.city \n\n '' }}",
+            "keyword": "={{ $('Extract Input Data').first().json.sector \n\n '' }}",
+            "source": "google_maps"
+          },
+          "matchingColumns": [
+            "place_id"
+          ],
+          "schema": [
+            {
+              "id": "place_id",
+              "displayName": "place_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "google_maps",
+              "displayName": "google_maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        432
+      ],
+      "id": "45634c5a-344b-49f5-9f77-971be41f0a8a",
+      "name": "Google maps database",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $json.data || '';\n\n// extract all emails\nconst emails = [...new Set(\n  (html.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi) || [])\n    .map(e => e.trim().toLowerCase())\n)];\n\n// remove junk emails\nconst filteredEmails = emails.filter(email =>\n  !email.includes('example.com') &&\n  !email.includes('wix.com') &&\n  !email.includes('cloudflare') &&\n  !email.includes('google.com') &&\n  !email.includes('instagram.com') &&\n  !email.includes('facebook.com') &&\n  !email.includes('youtube.com') &&\n  !email.includes('tiktok.com') &&\n  !email.includes('whatsapp.com') &&\n  !email.includes('sentry.io')\n);\n\n// prefer business domain emails over free emails\nconst sortedEmails = filteredEmails.sort((a, b) => {\n  const freeDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'];\n  const aFree = freeDomains.some(domain => a.endsWith(domain));\n  const bFree = freeDomains.some(domain => b.endsWith(domain));\n  return aFree - bFree;\n});\n\nreturn [\n  {\n    json: {\n      ...$json,\n      email: sortedEmails[0] || '',\n      allEmails: sortedEmails\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3248,
+        432
+      ],
+      "id": "44e1c241-2588-4df7-b48e-10d3a7e088ae",
+      "name": "Extract Email with Regex"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo",
+          "mode": "list",
+          "cachedResultName": "Dentist Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1888400714,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dPaoJsxZs0JHVZDqDyuq0ZK6JjtKnWnswS8URkvK2vo/edit#gid=1888400714"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Extract Email with Regex').item.json.email || '' }}",
+            "place_id": "={{ $('Loop Over Items').item.json.placeId || $('Loop Over Items').item.json.place_id || '' }}"
+          },
+          "matchingColumns": [
+            "place_id"
+          ],
+          "schema": [
+            {
+              "id": "place_id",
+              "displayName": "place_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "google_maps",
+              "displayName": "google_maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3552,
+        432
+      ],
+      "id": "bf841d6e-2715-4199-9e67-65a48dbc712f",
+      "name": "Email Update"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ab36bfdf-b034-4f87-99df-984b66be4905",
+              "leftValue": "={{ $('Loop Over Items').item.json.website || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2800,
+        640
+      ],
+      "id": "2f4057e6-2ae7-44fa-84d9-58ee69e26b1c",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Notification message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Company Description Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Input Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Input Data": {
+      "main": [
+        [
+          {
+            "node": "Run Google Maps Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause for rate limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Maps Scraper": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Only Website URLs": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Company Description Generator": {
+      "main": [
+        [
+          {
+            "node": "Google maps database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Raw HTML Content from Business Website": {
+      "main": [
+        [
+          {
+            "node": "Extract Email with Regex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google maps database": {
+      "main": [
+        [
+          {
+            "node": "Extract Only Website URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Email with Regex": {
+      "main": [
+        [
+          {
+            "node": "Email Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Update": {
+      "main": [
+        [
+          {
+            "node": "Pause for rate limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Fetch Raw HTML Content from Business Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pause for rate limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5cad989d-9f7e-4726-9476-113d791b8809",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09bc470648db36b2efef8b6edbf824171d529ef40b182205ca601f83fc38a345"
+  },
+  "id": "41vXAEAmd0wqXhel",
+  "tags": []
+}
