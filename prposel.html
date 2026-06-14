@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cabinet Dr. Ouail — Ovexor System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1a56db;
+    --blue-light:#eff6ff;
+    --green:#059669;
+    --green-bg:#ecfdf5;
+    --red1:#dc2626;
+    --red2:#7f1d1d;
+    --dark:#09090b;
+    --dark-card:#111113;
+    --ink:#0a0a0b;
+    --muted:#52525b;
+    --line:#e4e4e7;
+    --gold:#d97706;
+    --surface:#f8f9fc;
+  }
+  *{box-sizing:border-box;}
+  html,body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--surface);}
+  h1{font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-weight:700;}
+  h2,h3{font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-weight:600;}
+  .eyebrow{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);font-weight:700;}
+  .progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--green));z-index:60;width:0%;border-radius:0 2px 2px 0;}
+  .blob{position:absolute;inset:0;background:radial-gradient(70% 65% at 50% -5%,rgba(26,86,219,.13),transparent 68%),
+        radial-gradient(45% 45% at 88% 8%,rgba(5,150,105,.09),transparent 62%),
+        radial-gradient(30% 30% at 10% 15%,rgba(217,119,6,.06),transparent 55%);
+        pointer-events:none;}
+  .underline-accent{border-bottom:6px solid var(--green);}
+  .pill{border-radius:999px;}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--green-bg);color:var(--green);
+        font-size:.8rem;font-weight:500;padding:.4rem 1rem;border-radius:999px;}
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+  /* Browser mockup */
+  .browser{background:var(--dark);border-radius:14px;overflow:hidden;border:1px solid #27272a;box-shadow:0 30px 60px -30px rgba(0,0,0,.5),0 0 0 1px rgba(26,86,219,.08);position:relative;transition:transform 0.3s ease,box-shadow 0.3s ease;animation:fadeUp 0.8s cubic-bezier(.16,1,.3,1) both 0.15s;}
+  .browser:hover{transform:scale(1.05);transform-origin:center top;box-shadow:0 50px 100px -20px rgba(0,0,0,.5),0 0 0 1px rgba(26,86,219,.15);z-index:30;}
+  .browser-bar{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-bottom:1px solid #232326;}
+  .browser-dot{width:9px;height:9px;border-radius:50%;background:#3f3f46;}
+  .browser-url{margin-left:.5rem;background:#1c1c1f;color:#9ca3af;font-family:monospace;font-size:.78rem;padding:.3rem .9rem;border-radius:6px;}
+  .sidebar-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .7rem;border-radius:8px;font-size:.85rem;color:#a1a1aa;cursor:pointer;}
+  .sidebar-item.active{background:var(--blue);color:#fff;}
+  .crm-scroll::-webkit-scrollbar{width:8px;}
+  .crm-scroll::-webkit-scrollbar-track{background:#1c1c1f;}
+  .crm-scroll::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:4px;}
+  .crm-scroll::-webkit-scrollbar-thumb:hover{background:#52525b;}
+  .sidebar-check{width:14px;height:14px;border:1.5px solid #52525b;border-radius:3px;flex:none;}
+  .sidebar-item.active .sidebar-check{border-color:#fff;}
+  .crm-card{background:#1c1c1f;border:1px solid #27272a;border-radius:10px;padding:1rem 1.2rem;}
+  .crm-table th{font-size:.7rem;letter-spacing:.1em;color:#71717a;text-transform:uppercase;text-align:left;font-weight:500;padding-bottom:.6rem;}
+  .crm-table td{padding:.7rem 0;border-top:1px solid #232326;font-size:.85rem;color:#e4e4e7;}
+  .status-pill{font-size:.72rem;padding:.2rem .65rem;border-radius:999px;font-family:monospace;}
+  .status-green{background:rgba(34,197,94,.12);color:#4ade80;}
+  .status-red{background:rgba(239,68,68,.12);color:#f87171;}
+  /* bars chart */
+  .bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#52525b,#3f3f46);}
+  .bar.active{background:linear-gradient(180deg,#4ade80,#16a34a);}
+  /* donut */
+  .donut{width:120px;height:120px;border-radius:50%;
+    background:conic-gradient(#e4e4e7 0% 52%, #22c55e 52% 83%, #38bdf8 83% 100%);
+    display:flex;align-items:center;justify-content:center;}
+  .donut-hole{width:64px;height:64px;border-radius:50%;background:var(--dark-card);}
+  /* sliders */
+  input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:#e5e7eb;border-radius:2px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:5px solid #ef4444;cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:5px solid #ef4444;cursor:pointer;}
+  /* cost panel */
+  .cost-panel{background:linear-gradient(135deg,var(--red1),var(--red2));color:#fff;box-shadow:0 8px 32px rgba(220,38,38,.25);}
+  /* comparison table */
+  .cmp-wrap{border-top:1px solid #e7e9ee;border-bottom:1px solid #e7e9ee;border-left:2px solid #ef4444;border-right:2px solid #22c55e;border-radius:14px;overflow:hidden;margin:0 auto;}
+  .cmp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;border-top:1px solid var(--line);padding:1.4rem 1.4rem;}
+  .cmp-row p.flex{justify-content:center;text-align:center;max-width:90%;margin:0 auto;align-items:flex-start;}
+  .cmp-row:first-child{border-top:none;}
+  /* phone mockup */
+  .phone{background:#000;border-radius:34px;padding:10px;width:320px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);}
+  .phone-screen{background:#0b0b0c;border-radius:26px;overflow:hidden;height:560px;display:flex;flex-direction:column;}
+  .chat-head{display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;border-bottom:1px solid #232326;color:#fff;}
+  .bubble-in{background:#27272a;color:#e4e4e7;border-radius:14px 14px 14px 4px;padding:.65rem .9rem;font-size:.82rem;max-width:80%;}
+  .bubble-out{background:#16a34a;color:#fff;border-radius:14px 14px 4px 14px;padding:.65rem .9rem;font-size:.82rem;max-width:80%;align-self:flex-end;}
+  /* faq */
+  details > summary{cursor:pointer;list-style:none;}
+  details > summary::-webkit-details-marker{display:none;}
+  details summary .x-icon{transition:transform .15s ease;}
+  details:not([open]) summary .x-icon{transform:rotate(45deg);}
+  /* week timeline */
+  .week-card{border-left:4px solid var(--blue);background:#f0f5ff;border-radius:10px;padding:1.6rem 1.8rem;transition:box-shadow 0.2s ease,transform 0.2s ease;}
+  .week-card:hover{box-shadow:0 4px 20px rgba(26,86,219,.12);transform:translateX(3px);}
+  /* section separator */
+  .section-sep{height:1px;background:linear-gradient(90deg,transparent,var(--line) 25%,var(--line) 75%,transparent);}
+  /* card hover */
+  .card-lift{transition:box-shadow 0.2s ease,transform 0.2s ease;}
+  .card-lift:hover{box-shadow:0 8px 32px rgba(0,0,0,.10) !important;transform:translateY(-3px);}
+  /* guarantee glow */
+  .guarantee-glow{animation:glowPulse 3s ease-in-out infinite;}
+  /* animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes slideRight{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes scaleIn{from{opacity:0;transform:scale(0.94);}to{opacity:1;transform:scale(1);}}
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(26,86,219,0),0 0 0 0 rgba(5,150,105,0);}50%{box-shadow:0 0 0 6px rgba(26,86,219,.08),0 0 32px 8px rgba(5,150,105,.07);}}
+  /* hero animation helpers */
+  .anim-fade-up{animation:fadeUp 0.75s cubic-bezier(.16,1,.3,1) both;}
+  .anim-delay-1{animation-delay:.1s;}
+  .anim-delay-2{animation-delay:.28s;}
+  .anim-delay-3{animation-delay:.46s;}
+  .anim-delay-4{animation-delay:.64s;}
+  .anim-scale-in{animation:scaleIn 0.55s cubic-bezier(.16,1,.3,1) both;}
+  .anim-slide-right{animation:slideRight 0.6s cubic-bezier(.16,1,.3,1) both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 backdrop-blur border-b border-[var(--line)]" style="background:rgba(248,249,252,0.92);border-top:3px solid var(--blue);">
+  <div class="max-w-6xl mx-auto px-6 py-4 grid grid-cols-3 items-center">
+    <span class="font-semibold text-[15px]">Cabinet Dr. Ouail</span>
+    <span class="badge justify-self-center"><span class="dot"></span>Exclusive system for Cabinet Dr. Ouail</span>
+    <span></span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="blob"></div>
+  <div class="relative max-w-4xl mx-auto px-6 pt-32 pb-20 text-center">
+    <h1 class="text-6xl sm:text-8xl font-semibold tracking-tight leading-[1.1] anim-fade-up anim-delay-1">
+      <span class="text-gray-800">Cabinet Dr. Ouail,</span><br/>
+      fully <span class="text-[var(--blue)] underline-accent">organized</span>
+    </h1>
+    <p class="mt-8 text-lg text-[var(--muted)] max-w-2xl mx-auto leading-relaxed anim-fade-up anim-delay-2">
+      Stop wasting hours replying to WhatsApp and Instagram. An AI assistant handles patient requests 24/7, while a CRM dashboard lets you manage everything and track your results — turning your clinic into a structured business, with order and the ability to analyze.
+    </p>
+
+    <div class="mt-10 inline-flex items-center bg-gray-50 border border-[var(--line)] rounded-full p-1.5 anim-fade-up anim-delay-3">
+      <span class="px-5 py-2 rounded-full bg-[var(--blue)] text-white text-sm font-medium">WhatsApp &amp; Instagram</span>
+      <span class="px-5 py-2 rounded-full text-sm text-[var(--muted)]">Appointment Reminders</span>
+      <span class="px-5 py-2 rounded-full text-sm text-[var(--muted)]">CRM Dashboard</span>
+    </div>
+  </div>
+</section>
+
+<!-- WHO WE ARE -->
+<div class="section-sep max-w-5xl mx-auto mt-4 mb-0"></div>
+<section class="py-20 px-6">
+  <div class="max-w-4xl mx-auto text-center">
+    <p class="eyebrow mb-4">Who we are</p>
+    <h2 class="text-5xl sm:text-6xl font-semibold mb-6 max-w-3xl mx-auto">We bring structure to dental clinics</h2>
+    <p class="text-[var(--muted)] text-lg leading-relaxed max-w-xl mx-auto">
+      We don't offer generic software. We implement an AI and automation system designed around the real
+      operations of a dental clinic: a constant flow of WhatsApp and Instagram messages, missed calls,
+      and patients who forget their appointments. You keep treating your patients; we provide the
+      responsiveness, the structure and the numbers.
+    </p>
+  </div>
+</section>
+
+<!-- SUCCESS STORIES -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-10 px-6 relative overflow-hidden isolate">
+  <div style="position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,rgba(244,244,252,1),rgba(255,255,255,0) 70%);"></div>
+  <div class="max-w-6xl mx-auto text-center mb-12">
+    <p class="eyebrow mb-4">Real results</p>
+    <h2 class="text-4xl sm:text-5xl font-semibold">Success stories</h2>
+  </div>
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-6 items-stretch">
+    <div class="border border-[var(--blue)] rounded-2xl p-7 bg-white shadow-[0_10px_30px_-15px_rgba(0,0,0,0.12)] card-lift anim-scale-in anim-delay-2">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="badge"><span class="dot"></span>Success story</span>
+        <span class="font-semibold text-gray-700 tracking-wide">Cabinet Dr. Bennani</span>
+      </div>
+      <div class="grid grid-cols-2 gap-6 border-t border-[var(--line)] pt-6 mb-4">
+        <div>
+          <p class="text-5xl sm:text-6xl font-semibold font-sans tracking-tight text-[#22c55e]">-78%</p>
+          <p class="text-sm text-[var(--muted)] mt-1">missed appointments (no-shows)</p>
+        </div>
+        <div>
+          <p class="text-5xl sm:text-6xl font-semibold font-sans tracking-tight text-[#22c55e]">×1.8</p>
+          <p class="text-sm text-[var(--muted)] mt-1">patients managed without expanding the team</p>
+        </div>
+      </div>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">
+        They went from constant missed calls and unanswered WhatsApp messages to automatic reminders
+        and 24/7 patient support, drastically reducing no-shows without hiring new staff.
+      </p>
+    </div>
+
+    <div class="border border-[var(--blue)] rounded-2xl p-7 bg-white shadow-[0_10px_30px_-15px_rgba(0,0,0,0.12)] card-lift anim-scale-in anim-delay-3">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="badge"><span class="dot"></span>Success story</span>
+        <span class="font-semibold text-orange-600">Clinique Dentaire Atlas</span>
+      </div>
+      <div class="grid grid-cols-2 gap-6 border-t border-[var(--line)] pt-6 mb-4">
+        <div>
+          <p class="text-5xl sm:text-6xl font-semibold font-sans tracking-tight text-[#22c55e]">83%</p>
+          <p class="text-sm text-[var(--muted)] mt-1">reduction in manually answered messages</p>
+        </div>
+        <div>
+          <p class="text-5xl sm:text-6xl font-semibold font-sans tracking-tight text-[#22c55e]">×2.1</p>
+          <p class="text-sm text-[var(--muted)] mt-1">patients handled with the same team</p>
+        </div>
+      </div>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">
+        With the AI assistant in place, they more than doubled the patients handled on WhatsApp
+        and Instagram while keeping the same staff and regaining full visibility over patient requests.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TWO PHASES INTRO -->
+<section class="relative py-24 px-6 overflow-hidden">
+  <div class="blob" style="background:radial-gradient(70% 60% at 50% 50%,rgba(37,99,235,.10),transparent 70%),radial-gradient(50% 50% at 50% 50%,rgba(99,102,241,.08),transparent 70%);"></div>
+  <div class="relative max-w-3xl mx-auto text-center">
+    <p class="eyebrow mb-4">The system · Patient communication</p>
+    <h2 class="text-5xl sm:text-6xl font-semibold leading-tight mb-6 max-w-3xl mx-auto">Two phases to structure your clinic</h2>
+    <p class="text-[var(--muted)] text-lg leading-relaxed">
+      First we centralize patient communication on WhatsApp and Instagram with the AI assistant,
+      then we connect everything to a CRM dashboard where you manage reminders and track your results.
+      Each phase works on its own and integrates with the other.
+    </p>
+  </div>
+  <div class="max-w-5xl mx-auto border-t border-[var(--line)] mt-16 pt-10 text-center">
+    <p class="text-[var(--blue)] font-semibold tracking-widest text-sm">PHASE 01</p>
+  </div>
+</section>
+
+<!-- CRM FEATURE TITLE -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-10 px-6 text-center">
+  <h2 class="text-7xl sm:text-8xl font-bold leading-tight max-w-4xl mx-auto anim-fade-up anim-delay-1">CRM dashboard for your clinic</h2>
+  <p class="mt-8 text-[var(--muted)] text-lg leading-relaxed max-w-2xl mx-auto">
+    All clinic activity centralized in one panel: dashboard with metrics, patient records,
+    appointment calendar, automated reminders and notifications. Stop tracking patients across
+    notebooks, your phone, WhatsApp and your memory — see everything in one place.
+  </p>
+</section>
+
+<!-- CRM MOCKUP -->
+<section class="px-6 py-12" style="overflow:visible;position:relative">
+  <div style="position:absolute;inset:-40px;z-index:-1;background:radial-gradient(60% 60% at 50% 40%,rgba(0,0,0,0.15),rgba(0,0,0,0) 70%);filter:blur(40px);pointer-events:none"></div>
+  <div class="max-w-5xl mx-auto browser">
+    <div class="browser-bar">
+      <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+      <span class="browser-url">crm.cabinetdrouail.com</span>
+    </div>
+    <div class="flex" style="height:600px">
+      <!-- sidebar -->
+      <div class="w-52 shrink-0 border-r border-[#232326] p-4 flex flex-col justify-between">
+        <div>
+          <div class="space-y-1" id="crm-nav">
+            <div class="sidebar-item active" data-tab="dashboard"><span class="sidebar-check"></span>Dashboard</div>
+            <div class="sidebar-item" data-tab="appointments"><span class="sidebar-check"></span>Appointments</div>
+            <div class="sidebar-item" data-tab="calendar"><span class="sidebar-check"></span>Calendar</div>
+            <div class="sidebar-item" data-tab="reminders"><span class="sidebar-check"></span>Reminders</div>
+            <div class="sidebar-item" data-tab="notifications"><span class="sidebar-check"></span>Notifications
+              <span class="ml-auto bg-red-500 text-white text-[10px] rounded-full px-1.5">5</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-[var(--muted)] text-xs pt-4 border-t border-[#232326]">
+          <span class="w-7 h-7 rounded-full bg-[var(--blue)] text-white flex items-center justify-center text-[11px] font-semibold">AI</span>
+          <div><p class="text-white text-xs font-medium">Salma AI · Online</p><p class="text-[9px]">Confirmation rate: 75%</p></div>
+        </div>
+      </div>
+
+      <!-- content -->
+      <div class="flex-1 p-5 text-white overflow-y-auto crm-scroll">
+
+        <!-- DASHBOARD -->
+        <div id="tab-dashboard">
+          <div class="flex items-start justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-semibold">Good evening 👋</h3>
+              <p class="text-[var(--muted)] text-xs mt-0.5">Here's what's happening today at Cabinet Dr. Ouail</p>
+            </div>
+            <span class="text-[10px] text-[var(--muted)] bg-[#1c1c1f] border border-[#27272a] px-2.5 py-1.5 rounded-full whitespace-nowrap">Friday, May 29, 2026</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 mb-4">
+            <div class="crm-card">
+              <p class="text-2xl font-bold">23</p>
+              <p class="text-[10px] text-[var(--muted)] mt-1">Appointments</p>
+              <p class="text-[10px] text-green-400 mt-1.5 font-mono">+12%</p>
+            </div>
+            <div class="crm-card">
+              <p class="text-2xl font-bold">11</p>
+              <p class="text-[10px] text-[var(--muted)] mt-1">Confirmed by bot</p>
+              <p class="text-[10px] text-green-400 mt-1.5 font-mono">+8%</p>
+            </div>
+            <div class="crm-card">
+              <p class="text-2xl font-bold">48%</p>
+              <p class="text-[10px] text-[var(--muted)] mt-1">Confirmation rate</p>
+              <p class="text-[10px] text-green-400 mt-1.5 font-mono">+6%</p>
+            </div>
+            <div class="crm-card">
+              <p class="text-2xl font-bold">0</p>
+              <p class="text-[10px] text-[var(--muted)] mt-1">New patients</p>
+              <p class="text-[10px] text-green-400 mt-1.5 font-mono">+15%</p>
+            </div>
+          </div>
+          <div class="bg-[var(--blue)] rounded-xl px-4 py-3 flex items-center justify-between mb-4">
+            <p class="text-sm font-medium">Confirmation rate 48% this month</p>
+            <button class="text-[11px] font-semibold bg-white/20 px-3 py-1 rounded-full">View details</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2 crm-card">
+              <p class="text-xs font-semibold mb-1">Most requested treatments</p>
+              <p class="text-[10px] text-[var(--muted)] mb-3">Top 5 this month</p>
+              <div class="space-y-2.5">
+                <div><div class="flex justify-between text-[10px] text-[var(--muted)] mb-1"><span>Scaling</span><span>38%</span></div><div class="h-1.5 rounded-full bg-[#27272a]"><div class="h-full rounded-full bg-[var(--blue)]" style="width:38%"></div></div></div>
+                <div><div class="flex justify-between text-[10px] text-[var(--muted)] mb-1"><span>Orthodontics</span><span>27%</span></div><div class="h-1.5 rounded-full bg-[#27272a]"><div class="h-full rounded-full bg-[var(--blue)]" style="width:27%"></div></div></div>
+                <div><div class="flex justify-between text-[10px] text-[var(--muted)] mb-1"><span>Whitening</span><span>19%</span></div><div class="h-1.5 rounded-full bg-[#27272a]"><div class="h-full rounded-full bg-[var(--blue)]" style="width:19%"></div></div></div>
+                <div><div class="flex justify-between text-[10px] text-[var(--muted)] mb-1"><span>Implants</span><span>10%</span></div><div class="h-1.5 rounded-full bg-[#27272a]"><div class="h-full rounded-full bg-[var(--blue)]" style="width:10%"></div></div></div>
+                <div><div class="flex justify-between text-[10px] text-[var(--muted)] mb-1"><span>Consultation</span><span>6%</span></div><div class="h-1.5 rounded-full bg-[#27272a]"><div class="h-full rounded-full bg-[var(--blue)]" style="width:6%"></div></div></div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="crm-card text-center">
+                <p class="text-2xl font-bold text-green-400">11</p>
+                <p class="text-[10px] text-[var(--muted)] mt-1">Confirmed by bot</p>
+              </div>
+              <div class="crm-card text-center">
+                <p class="text-2xl font-bold text-[var(--muted)]">9</p>
+                <p class="text-[10px] text-[var(--muted)] mt-1">Reminders sent</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTHLY RESULTS -->
+          <div class="mt-4 border-t border-[#27272a] pt-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-xs font-semibold text-white">Monthly Results — WhatsApp AI System</p>
+                <p class="text-[10px] text-[var(--muted)] mt-0.5">June 2026 · Automatic report</p>
+              </div>
+              <button class="text-[10px] font-medium bg-[#1c1c1f] border border-[#27272a] text-[var(--muted)] px-3 py-1.5 rounded-lg hover:text-white transition-colors">Export PDF report</button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 mb-3">
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-[12px] shrink-0">✓</span>
+                <div><p class="text-base font-bold text-white">11</p><p class="text-[9px] text-[var(--muted)] leading-tight">Confirmed by bot</p></div>
+              </div>
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-green-600/20 text-green-400 flex items-center justify-center text-[12px] shrink-0">↺</span>
+                <div><p class="text-base font-bold text-white">9</p><p class="text-[9px] text-[var(--muted)] leading-tight">Reminders sent</p></div>
+              </div>
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-purple-600/20 text-purple-400 flex items-center justify-center text-[12px] shrink-0">⏱</span>
+                <div><p class="text-base font-bold text-white">~3h</p><p class="text-[9px] text-[var(--muted)] leading-tight">Hours saved</p></div>
+              </div>
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-orange-600/20 text-orange-400 flex items-center justify-center text-[12px] shrink-0">👤</span>
+                <div><p class="text-base font-bold text-white">3</p><p class="text-[9px] text-[var(--muted)] leading-tight">New patients</p></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl p-3">
+                <p class="text-[10px] font-semibold text-white mb-2.5">System performance</p>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Appointments managed by Salma AI</span><span class="text-white font-medium">11</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Confirmed by receptionist</span><span class="text-white font-medium">7</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Confirmed after patient reminder</span><span class="text-white font-medium">4</span></div>
+                  <div class="flex justify-between text-[10px] pt-1 border-t border-[#27272a]"><span class="text-[var(--muted)]">Overall confirmation rate</span><span class="text-green-400 font-medium">↑78%</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">No-show rate</span><span class="text-green-400 font-medium">↓5%</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Appointments cancelled this month</span><span class="text-white font-medium">5</span></div>
+                </div>
+              </div>
+              <div class="bg-[#1c1c1f] border border-[#27272a] rounded-xl p-3">
+                <p class="text-[10px] font-semibold text-white mb-2.5">System impact</p>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Total reminders sent (24h + 2h)</span><span class="text-white font-medium">9</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Missed appointments avoided</span><span class="text-green-400 font-medium">✓ 7</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Patients confirmed after reminder</span><span class="text-white font-medium">4</span></div>
+                  <div class="flex justify-between text-[10px] pt-1 border-t border-[#27272a]"><span class="text-[var(--muted)]">Reception hours saved</span><span class="text-purple-400 font-medium">~3h</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">New patients via WhatsApp</span><span class="text-orange-400 font-medium">3</span></div>
+                  <div class="flex justify-between text-[10px]"><span class="text-[var(--muted)]">Reminder response rate</span><span class="text-green-400 font-medium">↑82%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APPOINTMENTS -->
+        <div id="tab-appointments" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-semibold">Appointments</h3>
+              <p class="text-[var(--muted)] text-xs">23 appointments</p>
+            </div>
+            <button class="bg-[var(--blue)] text-white text-xs font-medium px-3 py-1.5 rounded-lg">+ New</button>
+          </div>
+          <div class="flex items-center gap-2 mb-3 flex-wrap">
+            <div class="flex bg-[#1c1c1f] border border-[#27272a] rounded-lg overflow-hidden text-[10px]">
+              <span class="px-2.5 py-1.5 bg-[var(--blue)] text-white font-medium">Today</span>
+              <span class="px-2.5 py-1.5 text-[var(--muted)]">Tomorrow</span>
+              <span class="px-2.5 py-1.5 text-[var(--muted)]">This week</span>
+              <span class="px-2.5 py-1.5 text-[var(--muted)]">This month</span>
+              <span class="px-2.5 py-1.5 text-[var(--muted)]">All</span>
+            </div>
+            <select class="bg-[#1c1c1f] border border-[#27272a] text-[var(--muted)] text-[10px] rounded-lg px-2 py-1.5 outline-none"><option>All doctors</option></select>
+            <input type="text" placeholder="Search by phone…" class="bg-[#1c1c1f] border border-[#27272a] text-[10px] rounded-lg px-2.5 py-1.5 placeholder-[var(--muted)] outline-none text-white flex-1"/>
+          </div>
+          <table class="w-full crm-table">
+            <thead><tr><th>Patient</th><th>Phone</th><th>Service</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">KM</span>Khadija Moussaoui</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 521</td>
+                <td class="text-[var(--muted)] text-[11px]">Dental implants</td>
+                <td class="text-[var(--muted)] text-[11px]">05/29/2026</td>
+                <td class="font-mono text-xs">09:00</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">YT</span>Yassine Tlemcani</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 522</td>
+                <td class="text-[var(--muted)] text-[11px]">Crowns/Bridges</td>
+                <td class="text-[var(--muted)] text-[11px]">05/29/2026</td>
+                <td class="font-mono text-xs">10:30</td>
+                <td><span class="status-pill" style="background:rgba(251,146,60,.15);color:#fb923c;">Pending</span></td>
+                <td><button class="text-[10px] bg-[var(--blue)] text-white px-2 py-0.5 rounded font-medium">Confirm</button></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">NB</span>Nora Benkirane</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 523</td>
+                <td class="text-[var(--muted)] text-[11px]">Teeth whitening</td>
+                <td class="text-[var(--muted)] text-[11px]">05/29/2026</td>
+                <td class="font-mono text-xs">11:30</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-orange-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">AR</span>Adil Rhazali</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 524</td>
+                <td class="text-[var(--muted)] text-[11px]">Consultation</td>
+                <td class="text-[var(--muted)] text-[11px]">05/29/2026</td>
+                <td class="font-mono text-xs">14:00</td>
+                <td><span class="status-pill status-red">Cancelled</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-green-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">MS</span>Meryem Sqalli</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 525</td>
+                <td class="text-[var(--muted)] text-[11px]">Scaling</td>
+                <td class="text-[var(--muted)] text-[11px]">05/29/2026</td>
+                <td class="font-mono text-xs">15:00</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-pink-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">HB</span>Hamza Belkziz</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 526</td>
+                <td class="text-[var(--muted)] text-[11px]">Ceramic veneers</td>
+                <td class="text-[var(--muted)] text-[11px]">05/30/2026</td>
+                <td class="font-mono text-xs">09:00</td>
+                <td><span class="status-pill" style="background:rgba(251,146,60,.15);color:#fb923c;">Pending</span></td>
+                <td><button class="text-[10px] bg-[var(--blue)] text-white px-2 py-0.5 rounded font-medium">Confirm</button></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-cyan-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">SH</span>Soukaina Hajji</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 527</td>
+                <td class="text-[var(--muted)] text-[11px]">Consultation</td>
+                <td class="text-[var(--muted)] text-[11px]">05/30/2026</td>
+                <td class="font-mono text-xs">10:30</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-indigo-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">BA</span>Bilal Ameziane</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 528</td>
+                <td class="text-[var(--muted)] text-[11px]">Composite veneers</td>
+                <td class="text-[var(--muted)] text-[11px]">05/30/2026</td>
+                <td class="font-mono text-xs">11:00</td>
+                <td><span class="status-pill" style="background:rgba(251,146,60,.15);color:#fb923c;">Pending</span></td>
+                <td><button class="text-[10px] bg-[var(--blue)] text-white px-2 py-0.5 rounded font-medium">Confirm</button></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-rose-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">GN</span>Ghita Naciri</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 529</td>
+                <td class="text-[var(--muted)] text-[11px]">Dental implants</td>
+                <td class="text-[var(--muted)] text-[11px]">05/30/2026</td>
+                <td class="font-mono text-xs">14:00</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium"><div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-lime-700 text-white flex items-center justify-center text-[9px] font-bold shrink-0">RW</span>Reda Wahbi</div></td>
+                <td class="text-[var(--muted)] font-mono text-[10px]">+212 661 234 530</td>
+                <td class="text-[var(--muted)] text-[11px]">Crowns/Bridges</td>
+                <td class="text-[var(--muted)] text-[11px]">05/30/2026</td>
+                <td class="font-mono text-xs">15:30</td>
+                <td><span class="status-pill status-green">Confirmed</span></td>
+                <td><span class="text-[10px] text-[var(--muted)]">···</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-[10px] text-[var(--muted)] text-center pt-3 border-t border-[#27272a] mt-2">Showing 10 of 23 appointments</p>
+        </div>
+
+        <!-- CALENDAR -->
+        <div id="tab-calendar" class="hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold">Calendar</h3>
+            <span class="text-[10px] text-[var(--muted)] bg-[#1c1c1f] border border-[#27272a] px-2.5 py-1.5 rounded-full">Week May 25 – 31, 2026</span>
+          </div>
+          <div class="crm-card p-0 overflow-hidden">
+            <!-- header row -->
+            <div class="grid grid-cols-8 border-b border-[#232326] text-center text-[10px]">
+              <div class="py-2 px-2 border-r border-[#232326] text-[var(--muted)]"></div>
+              <div class="py-2 border-r border-[#232326]"><p class="text-[var(--muted)]">MON</p><p class="font-semibold text-sm">25</p><p class="text-[8px] text-[var(--muted)]">1 appt</p></div>
+              <div class="py-2 border-r border-[#232326]"><p class="text-[var(--muted)]">TUE</p><p class="font-semibold text-sm">26</p><p class="text-[8px] text-orange-400">5 · 2 pending</p></div>
+              <div class="py-2 border-r border-[#232326]"><p class="text-[var(--muted)]">WED</p><p class="font-semibold text-sm">27</p><p class="text-[8px] text-orange-400">4 · 1 pending</p></div>
+              <div class="py-2 border-r border-[#232326]"><p class="text-[var(--muted)]">THU</p><p class="font-semibold text-sm">28</p><p class="text-[8px] text-orange-400">5 · 2 pending</p></div>
+              <div class="py-2 border-r border-[#232326] bg-[#1e2a3a]"><p class="text-[var(--blue)]">FRI</p><p class="font-semibold text-sm text-white">29</p><p class="text-[8px] text-orange-400">5 · 1 pending</p></div>
+              <div class="py-2 border-r border-[#232326]"><p class="text-[var(--muted)]">SAT</p><p class="font-semibold text-sm">30</p><p class="text-[8px] text-orange-400">3 · 1 pending</p></div>
+              <div class="py-2"><p class="text-[var(--muted)]">SUN</p><p class="font-semibold text-sm">31</p><p class="text-[8px] text-[var(--muted)]">0 appts</p></div>
+            </div>
+            <!-- 09:00 -->
+            <div class="grid grid-cols-8 border-b border-[#232326]">
+              <div class="py-3 px-2 border-r border-[#232326] text-[10px] text-[var(--muted)] font-mono">09:00</div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Omar B.</p><p class="text-green-400">Consultation</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Laila K.</p><p class="text-green-400">Scaling</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Fatima E.</p><p class="text-green-400">Crowns</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Rachid O.</p><p class="text-green-400">Scaling</p></div></div>
+              <div class="p-1 border-r border-[#232326] bg-[#1e2a3a]"><div class="bg-blue-600/30 border border-blue-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Khadija M.</p><p class="text-blue-400">Implants</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Hamza B.</p><p style="color:#fb923c">Veneers</p></div></div>
+              <div class="p-1"></div>
+            </div>
+            <!-- 10:00 -->
+            <div class="grid grid-cols-8 border-b border-[#232326]">
+              <div class="py-3 px-2 border-r border-[#232326] text-[10px] text-[var(--muted)] font-mono">10:00</div>
+              <div class="p-1 border-r border-[#232326]"></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Hassan M.</p><p style="color:#fb923c">Consultation</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Tariq N.</p><p style="color:#fb923c">Scaling</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Nadia C.</p><p style="color:#fb923c">Implants</p></div></div>
+              <div class="p-1 border-r border-[#232326] bg-[#1e2a3a]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Yassine T.</p><p style="color:#fb923c">Crowns</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Soukaina H.</p><p class="text-green-400">Consultation</p></div></div>
+              <div class="p-1"></div>
+            </div>
+            <!-- 11:00 -->
+            <div class="grid grid-cols-8 border-b border-[#232326]">
+              <div class="py-3 px-2 border-r border-[#232326] text-[10px] text-[var(--muted)] font-mono">11:00</div>
+              <div class="p-1 border-r border-[#232326]"></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Samira B.</p><p class="text-green-400">Whitening</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Zineb H.</p><p class="text-green-400">Consultation</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Youssef M.</p><p class="text-green-400">Consultation</p></div></div>
+              <div class="p-1 border-r border-[#232326] bg-[#1e2a3a]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Nora B.</p><p class="text-green-400">Whitening</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Ghita N.</p><p class="text-green-400">Implants</p></div></div>
+              <div class="p-1"></div>
+            </div>
+            <!-- 12:00 -->
+            <div class="grid grid-cols-8">
+              <div class="py-3 px-2 border-r border-[#232326] text-[10px] text-[var(--muted)] font-mono">12:00</div>
+              <div class="p-1 border-r border-[#232326]"></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Karim A.</p><p style="color:#fb923c">Implants</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Amine D.</p><p class="text-green-400">Whitening</p></div></div>
+              <div class="p-1 border-r border-[#232326]"><div class="rounded px-1.5 py-1 text-[9px]" style="background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.4)"><p class="text-white font-medium truncate">Hafsa B.</p><p style="color:#fb923c">Whitening</p></div></div>
+              <div class="p-1 border-r border-[#232326] bg-[#1e2a3a]"><div class="bg-green-600/20 border border-green-500/40 rounded px-1.5 py-1 text-[9px]"><p class="text-white font-medium truncate">Meryem S.</p><p class="text-green-400">Scaling</p></div></div>
+              <div class="p-1 border-r border-[#232326]"></div>
+              <div class="p-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REMINDERS -->
+        <div id="tab-reminders" class="hidden">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-base font-semibold">Reminders</h3>
+            <span class="text-[10px] text-[var(--muted)] bg-[#1c1c1f] border border-[#27272a] px-2.5 py-1.5 rounded-full">May 29, 2026</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div class="crm-card text-center">
+              <p class="text-[10px] text-[var(--muted)] uppercase tracking-widest mb-3">24h reminders sent</p>
+              <span class="inline-block bg-green-500/20 text-green-400 text-sm font-mono px-4 py-1.5 rounded-full mb-3">4</span>
+              <p class="text-[10px] text-[var(--muted)]">Sent for tomorrow's appointments</p>
+            </div>
+            <div class="crm-card text-center">
+              <p class="text-[10px] text-[var(--muted)] uppercase tracking-widest mb-3">2h reminders sent</p>
+              <span class="inline-block bg-green-500/20 text-green-400 text-sm font-mono px-4 py-1.5 rounded-full mb-3">5</span>
+              <p class="text-[10px] text-[var(--muted)]">Sent for today's appointments</p>
+            </div>
+            <div class="crm-card text-center">
+              <p class="text-[10px] text-[var(--muted)] uppercase tracking-widest mb-3">Pending reminders</p>
+              <span class="inline-block bg-orange-500/20 text-orange-400 text-sm font-mono px-4 py-1.5 rounded-full mb-3">7</span>
+              <p class="text-[10px] text-[var(--muted)]">Awaiting confirmation from patient</p>
+            </div>
+          </div>
+          <div class="crm-card p-0 overflow-hidden">
+            <div class="px-4 py-2 border-b border-[#27272a]">
+              <p class="text-[10px] text-[var(--muted)] uppercase tracking-widest">Pending reminders — 7 patients</p>
+            </div>
+            <div class="divide-y divide-[#27272a]">
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[8px] font-bold">YT</span><span class="text-white font-medium">Yassine Tlemcani</span></div>
+                <span class="text-[var(--muted)]">FRI 29 · 10:30</span>
+                <span class="text-[var(--muted)]">Crowns/Bridges</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-pink-700 text-white flex items-center justify-center text-[8px] font-bold">HB</span><span class="text-white font-medium">Hamza Belkziz</span></div>
+                <span class="text-[var(--muted)]">SAT 30 · 09:00</span>
+                <span class="text-[var(--muted)]">Ceramic veneers</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-indigo-700 text-white flex items-center justify-center text-[8px] font-bold">BA</span><span class="text-white font-medium">Bilal Ameziane</span></div>
+                <span class="text-[var(--muted)]">SAT 30 · 11:00</span>
+                <span class="text-[var(--muted)]">Composite veneers</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-gray-600 text-white flex items-center justify-center text-[8px] font-bold">HM</span><span class="text-white font-medium">Hassan M.</span></div>
+                <span class="text-[var(--muted)]">TUE 26 · 10:00</span>
+                <span class="text-[var(--muted)]">Consultation</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-gray-600 text-white flex items-center justify-center text-[8px] font-bold">KA</span><span class="text-white font-medium">Karim A.</span></div>
+                <span class="text-[var(--muted)]">TUE 26 · 12:00</span>
+                <span class="text-[var(--muted)]">Implants</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-gray-600 text-white flex items-center justify-center text-[8px] font-bold">TN</span><span class="text-white font-medium">Tariq N.</span></div>
+                <span class="text-[var(--muted)]">WED 27 · 10:00</span>
+                <span class="text-[var(--muted)]">Scaling</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-2.5 text-[10px]">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-gray-600 text-white flex items-center justify-center text-[8px] font-bold">NC</span><span class="text-white font-medium">Nadia C.</span></div>
+                <span class="text-[var(--muted)]">THU 28 · 10:00</span>
+                <span class="text-[var(--muted)]">Implants</span>
+                <span class="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">Scheduled</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div id="tab-notifications" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div><h3 class="text-base font-semibold">Notifications</h3><p class="text-[var(--muted)] text-xs">5 unread</p></div>
+            <button class="bg-[var(--blue)] text-white text-[10px] font-medium px-3 py-1.5 rounded-lg">Mark all as read</button>
+          </div>
+          <div class="flex gap-1.5 mb-3 text-[10px] flex-wrap">
+            <span class="px-2.5 py-1 rounded-full bg-[var(--blue)] text-white">All</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#27272a] text-[var(--muted)]">Unread</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#27272a] text-[var(--muted)]">Appointments</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#27272a] text-[var(--muted)]">Patients</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#27272a] text-[var(--muted)]">System</span>
+          </div>
+          <p class="text-[9px] text-[var(--muted)] uppercase tracking-widest mb-2 px-1">This week</p>
+          <div class="space-y-2">
+            <div class="crm-card flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-green-500/15 text-green-400 flex items-center justify-center text-[11px] shrink-0">👤</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">New patient registered via bot: Fatima Benali</p><p class="text-[10px] text-[var(--muted)] mt-0.5">Appointment today 09:00</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">5 min ago</span>
+            </div>
+            <div class="crm-card flex items-start gap-2.5 opacity-55">
+              <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center text-[11px] shrink-0">✓</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">Appointment confirmed by bot: Karim Alaoui</p><p class="text-[10px] text-[var(--muted)] mt-0.5">Tomorrow 09:30 · Read</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">12 min ago</span>
+            </div>
+            <div class="crm-card flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center text-[11px] shrink-0">✕</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">Appointment cancelled: Driss Kettani</p><p class="text-[10px] text-[var(--muted)] mt-0.5">Today 18:00</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">18 min ago</span>
+            </div>
+            <div class="crm-card flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#27272a] text-[var(--muted)] flex items-center justify-center text-[11px] shrink-0">↺</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">Appointment rescheduled: Omar Benjelloun</p><p class="text-[10px] text-[var(--muted)] mt-0.5">New date in 3 days 09:00</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">32 min ago</span>
+            </div>
+            <div class="crm-card flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-yellow-500/15 text-yellow-400 flex items-center justify-center text-[11px] shrink-0">⚠</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">Double booking detected: Amina Chraibi — 2 appointments this week</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">45 min ago</span>
+            </div>
+            <div class="crm-card flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center text-[11px] shrink-0">📅</span>
+              <div class="flex-1 min-w-0"><p class="text-xs font-medium">New appointment scheduled: Souad Lahlou</p><p class="text-[10px] text-[var(--muted)] mt-0.5">Today 12:00</p></div>
+              <span class="text-[9px] text-[var(--muted)] whitespace-nowrap">1 h ago</span>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT THE CRM INCLUDES -->
+<section class="py-16 px-6">
+  <h2 class="text-3xl sm:text-4xl font-semibold text-center mb-12">What the CRM includes</h2>
+  <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-5">
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">AI Assistant on WhatsApp &amp; Instagram</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">Salma AI answers patient questions, checks availability and books appointments 24/7 on WhatsApp and Instagram, without you lifting a finger.</p>
+    </div>
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">Appointment management</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">Every booking is centralized with patient details, phone number, service and status — confirmed, pending or cancelled, all in one table.</p>
+    </div>
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">Automated reminders</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">24h and 2h reminders sent automatically before each appointment, cutting no-shows and keeping your schedule full.</p>
+    </div>
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">Calendar sync</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">A weekly view of all appointments per doctor, synced and organized so you always know what's coming.</p>
+    </div>
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">Analytics dashboard</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">Track your confirmation rate, most requested treatments, hours saved and new patients — all in one report, exportable as PDF.</p>
+    </div>
+    <div class="border border-[var(--line)] rounded-2xl p-7">
+      <span class="text-[var(--blue)] text-xl font-bold">+</span>
+      <h3 class="text-lg font-semibold mt-2 mb-2">Real-time notifications</h3>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">Get notified instantly about new bookings, cancellations, reschedules and double-bookings, so nothing slips through the cracks.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FROM MANUAL TO AUTOMATIC (1) -->
+<section class="py-16 px-6">
+  <h2 class="text-2xl sm:text-3xl font-semibold text-center mb-10">From manual to automatic</h2>
+  <div class="max-w-4xl mx-auto cmp-wrap">
+    <div class="cmp-row bg-gray-50/60" style="grid-template-columns:1fr 1fr;">
+      <p class="text-red-500 font-mono text-sm font-semibold">WITHOUT <span class="font-sans font-bold text-gray-800">Ovexor</span></p>
+      <p class="text-green-600 font-mono text-sm font-semibold">WITH <span class="font-sans font-bold text-gray-800">Ovexor</span></p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Answering every WhatsApp and Instagram message by hand, even at night and on weekends</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Salma AI answers and books appointments 24/7, even when the clinic is closed</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Calling patients one by one to remind them of their appointment</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Automatic 24h and 2h reminders sent to every patient before their appointment</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Losing track of who confirmed, who's pending, and who cancelled</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Every appointment status — confirmed, pending or cancelled — tracked in one table</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Not knowing your no-show rate or which treatments are most requested</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>A dashboard showing confirmation rate, no-shows avoided, and top treatments</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Patient info scattered across WhatsApp chats, notebooks and your memory</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Patient records, appointment history and contact details centralized in one panel</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Double-booked appointments going unnoticed until the patient shows up</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Real-time alerts for double-bookings, cancellations and reschedules</p>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR 1 -->
+<section class="py-10 px-6">
+  <div class="max-w-6xl mx-auto rounded-2xl overflow-hidden grid md:grid-cols-2 border border-[var(--line)]">
+    <div class="p-8">
+      <h3 class="text-2xl font-semibold mb-6 leading-snug">How much do manual administrative tasks cost you?</h3>
+      <div class="mb-6">
+        <div class="flex justify-between text-sm mb-2"><span>Hours spent on scheduling &amp; reminders per week</span><span class="font-mono text-red-500" id="c1-hours-label">30 h</span></div>
+        <input type="range" min="0" max="60" value="30" id="c1-hours" />
+      </div>
+      <div>
+        <div class="flex justify-between text-sm mb-2"><span>Internal cost per hour</span><span class="font-mono text-red-500" id="c1-rate-label">25 DH/h</span></div>
+        <input type="range" min="0" max="60" value="25" id="c1-rate" />
+      </div>
+    </div>
+    <div class="cost-panel p-8 flex flex-col justify-center">
+      <p class="text-xs tracking-widest font-mono mb-2">ANNUAL OPERATING COST</p>
+      <p class="text-5xl font-bold mb-3" id="c1-total">39,000 DH</p>
+      <p class="text-sm text-white/80 leading-relaxed mb-4">Weekly hours spent managing appointments, reminders and patient records by hand, throughout the year.</p>
+      <div class="border-t border-white/20 pt-3 text-xs font-mono text-white/70" id="c1-formula">30h/week × 52 × 25 DH/h</div>
+    </div>
+  </div>
+</section>
+
+<!-- PHASE 02 INTRO -->
+<div class="section-sep max-w-5xl mx-6 my-2"></div>
+<section class="py-24 px-6 text-center">
+  <p class="text-[var(--blue)] font-semibold tracking-widest text-sm mb-6 anim-slide-right">PHASE 02</p>
+  <h2 class="text-7xl sm:text-8xl font-bold leading-tight max-w-4xl mx-auto anim-fade-up anim-delay-1">AI system on WhatsApp and Instagram</h2>
+</section>
+
+<!-- WHATSAPP FEATURE -->
+<section class="px-6 py-10">
+  <div class="max-w-3xl mx-auto text-center mb-14">
+    <p class="text-[var(--muted)] text-lg leading-relaxed">
+      An AI assistant handles every message on WhatsApp and Instagram, 24 hours a day: it answers questions about services, pricing and opening hours, checks availability and books appointments, and leaves everything ready for when the patient arrives at the clinic. Stop repeating the same information a thousand times — no message goes unanswered.
+    </p>
+  </div>
+  <!-- 3-column grid: WA phone | IG phone | What the assistant does -->
+  <div class="max-w-7xl mx-auto px-6 grid gap-6 items-start" style="grid-template-columns:320px 320px 1fr">
+    <!-- WhatsApp Phone -->
+    <div class="flex justify-center flex-shrink-0">
+      <div class="phone">
+        <div class="phone-screen" style="background:#E5DDD5">
+          <!-- Header -->
+          <div style="background:#075E54;display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;color:#fff;flex-shrink:0">
+            <span style="width:36px;height:36px;border-radius:50%;background:#128C7E;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:#fff;flex-shrink:0">DO</span>
+            <div style="flex:1"><p style="font-size:.85rem;font-weight:600">Cabinet Dr. Ouail</p><p style="font-size:.7rem;color:#a8d5a2">online</p></div>
+            <span style="opacity:.75;font-size:.95rem">📹</span>
+            <span style="opacity:.75;font-size:.95rem;margin-left:.3rem">📞</span>
+            <span style="opacity:.75;font-size:.95rem;margin-left:.3rem">⋮</span>
+          </div>
+          <!-- Messages -->
+          <div style="flex:1;overflow-y:auto;padding:.75rem;display:flex;flex-direction:column;gap:.65rem;scrollbar-width:thin;scrollbar-color:#b2b2b2 transparent">
+            <div style="background:#fff;color:#111;border-radius:0 10px 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:82%;box-shadow:0 1px 2px rgba(0,0,0,.1)">Hi! I'd like to book a teeth whitening appointment, do you have availability this week?<div style="font-size:.65rem;color:#999;text-align:right;margin-top:.25rem">9:12</div></div>
+            <div style="background:#DCF8C6;color:#111;border-radius:10px 0 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:82%;align-self:flex-end;box-shadow:0 1px 2px rgba(0,0,0,.1)">Hello! Yes, we have slots this week. Whitening takes about 1h and costs 800 DH. Does Thursday at 10am or Friday at 2pm work?<div style="font-size:.65rem;color:#666;text-align:right;margin-top:.25rem">9:12 <span style="color:#4FC3F7">✓✓</span></div></div>
+            <div style="background:#fff;color:#111;border-radius:0 10px 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:55%;box-shadow:0 1px 2px rgba(0,0,0,.1)">Friday at 2pm please!<div style="font-size:.65rem;color:#999;text-align:right;margin-top:.25rem">9:13</div></div>
+            <div style="background:#DCF8C6;color:#111;border-radius:10px 0 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:82%;align-self:flex-end;box-shadow:0 1px 2px rgba(0,0,0,.1)">Your appointment is confirmed for Friday at 2pm! You'll receive a reminder 24h before. See you then 😊<div style="font-size:.65rem;color:#666;text-align:right;margin-top:.25rem">9:13 <span style="color:#4FC3F7">✓✓</span></div></div>
+            <!-- Voice message bubble -->
+            <div style="background:#fff;color:#111;border-radius:0 10px 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:85%;box-shadow:0 1px 2px rgba(0,0,0,.1)">
+              <div style="display:flex;align-items:center;gap:.45rem">
+                <span style="width:30px;height:30px;border-radius:50%;background:#128C7E;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.65rem;flex-shrink:0">▶</span>
+                <div style="flex:1;display:flex;align-items:center;gap:2px;height:24px">
+                  <div style="width:2px;height:8px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:16px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:10px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:20px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:6px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:18px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:12px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:22px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:8px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:14px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:7px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:19px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:11px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:15px;background:#128C7E;border-radius:2px"></div><div style="width:2px;height:9px;background:#ccc;border-radius:2px"></div><div style="width:2px;height:13px;background:#128C7E;border-radius:2px"></div>
+                </div>
+                <span style="font-size:.65rem;color:#999;flex-shrink:0">0:18</span>
+              </div>
+              <div style="font-size:.65rem;color:#999;text-align:right;margin-top:.25rem">9:15</div>
+            </div>
+            <div style="background:#DCF8C6;color:#111;border-radius:10px 0 10px 10px;padding:.55rem .8rem;font-size:.78rem;max-width:82%;align-self:flex-end;box-shadow:0 1px 2px rgba(0,0,0,.1)">Thanks for your voice message! I understood you're asking about teeth whitening — it costs 800 DH and takes about 1 hour. Would you like to book an appointment this week?<div style="font-size:.65rem;color:#666;text-align:right;margin-top:.25rem">9:15 <span style="color:#4FC3F7">✓✓</span></div></div>
+          </div>
+          <!-- Input -->
+          <div style="background:#F0F0F0;padding:.45rem .6rem;display:flex;align-items:center;gap:.45rem;flex-shrink:0">
+            <span style="font-size:1rem;color:#555">😊</span>
+            <span style="flex:1;background:#fff;border-radius:20px;padding:.38rem .75rem;font-size:.75rem;color:#999">Type a message</span>
+            <span style="font-size:.85rem;color:#555">📎</span>
+            <span style="width:32px;height:32px;border-radius:50%;background:#128C7E;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;flex-shrink:0">🎤</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Instagram Phone -->
+    <div class="flex justify-center flex-shrink-0">
+      <div class="phone">
+        <div class="phone-screen" style="background:#000">
+          <!-- Header -->
+          <div style="background:#C13584;border-bottom:1px solid #262626;display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;color:#fff;flex-shrink:0">
+            <span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:#fff;flex-shrink:0">DO</span>
+            <div style="flex:1"><p style="font-size:.85rem;font-weight:600">cabinet.dr.ouail</p><p style="font-size:.7rem;color:#aaa">Active now</p></div>
+            <span style="opacity:.75;font-size:1rem">📹</span>
+            <span style="opacity:.75;font-size:1.1rem;margin-left:.35rem;color:#aaa">ⓘ</span>
+          </div>
+          <!-- Messages -->
+          <div style="flex:1;overflow-y:auto;padding:.75rem;display:flex;flex-direction:column;gap:.65rem;scrollbar-width:thin;scrollbar-color:#333 transparent">
+            <div style="background:#262626;color:#fff;border-radius:20px 20px 20px 4px;padding:.55rem .9rem;font-size:.78rem;max-width:82%">Hi! I saw your post about dental implants, how much do they cost?</div>
+            <div style="background:#3797F0;color:#fff;border-radius:20px 20px 4px 20px;padding:.55rem .9rem;font-size:.78rem;max-width:82%;align-self:flex-end">Hello! Implant prices start at 4,500 DH depending on the case. Would you like to schedule a free consultation to get an exact quote?</div>
+            <div style="background:#262626;color:#fff;border-radius:20px 20px 20px 4px;padding:.55rem .9rem;font-size:.78rem;max-width:68%">Yes please, what times are available?</div>
+            <div style="background:#3797F0;color:#fff;border-radius:20px 20px 4px 20px;padding:.55rem .9rem;font-size:.78rem;max-width:82%;align-self:flex-end">We have openings tomorrow at 10am or 2pm. I've reserved the 10am slot for you — see you then! ✅</div>
+          </div>
+          <!-- Input -->
+          <div style="background:#000;border-top:1px solid #262626;padding:.45rem .6rem;display:flex;align-items:center;gap:.45rem;flex-shrink:0">
+            <span style="flex:1;background:#1a1a1a;border:1px solid #333;border-radius:22px;padding:.38rem .8rem;font-size:.75rem;color:#555">Message...</span>
+            <span style="font-size:1rem;color:#fff;opacity:.7">🎤</span>
+            <span style="font-size:1rem;color:#fff;opacity:.7">🖼️</span>
+            <span style="font-size:1rem;color:#fff;opacity:.7">😊</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- What the assistant does -->
+    <div class="pt-2 overflow-hidden max-w-full pr-4">
+      <h3 class="text-2xl font-semibold mb-6">What the assistant does</h3>
+      <div class="space-y-6">
+        <div><p class="font-semibold"><span class="text-[var(--blue)] mr-1">+</span>24/7 availability</p><p class="text-sm text-[var(--muted)] mt-1 ml-5">Salma AI responds on WhatsApp and Instagram even when the clinic is closed — nights, weekends and holidays.</p></div>
+        <div><p class="font-semibold"><span class="text-[var(--blue)] mr-1">+</span>Instant answers</p><p class="text-sm text-[var(--muted)] mt-1 ml-5">Services offered, pricing, opening hours and doctor availability — answered automatically in seconds.</p></div>
+        <div><p class="font-semibold"><span class="text-[var(--blue)] mr-1">+</span>Direct appointment booking</p><p class="text-sm text-[var(--muted)] mt-1 ml-5">The assistant checks the calendar and confirms the appointment directly in the conversation, no back-and-forth needed.</p></div>
+        <div><p class="font-semibold"><span class="text-[var(--blue)] mr-1">+</span>Everything logged in the CRM</p><p class="text-sm text-[var(--muted)] mt-1 ml-5">Each conversation is saved with the patient's name, phone number, requested service and appointment details — ready in the dashboard.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FROM MANUAL TO AUTOMATIC (2) -->
+<section class="py-16 px-6">
+  <h2 class="text-2xl sm:text-3xl font-semibold text-center mb-10">From manual to automatic</h2>
+  <div class="max-w-4xl mx-auto cmp-wrap">
+    <div class="cmp-row bg-gray-50/60" style="grid-template-columns:1fr 1fr;">
+      <p class="text-red-500 font-mono text-sm font-semibold">WITHOUT <span class="font-sans font-bold text-gray-800">Ovexor</span></p>
+      <p class="text-green-600 font-mono text-sm font-semibold">WITH <span class="font-sans font-bold text-gray-800">Ovexor</span></p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Answering every patient message manually on WhatsApp and Instagram — even at night</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Salma AI responds instantly 24/7, on both WhatsApp and Instagram, without you lifting a finger</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Repeating the same information about services, pricing and availability over and over</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Automatic, consistent answers to every frequently asked question, every time</p>
+    </div>
+    <div class="cmp-row">
+      <p class="flex gap-2 text-sm text-[var(--muted)]"><span class="text-red-500">✕</span>Losing patients who message when the clinic is closed — they just go elsewhere</p>
+      <span class="text-center text-gray-300">→</span>
+      <p class="flex gap-2 text-sm"><span class="text-green-500">+</span>Continuous support that captures every patient, even on nights, weekends and holidays</p>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR 2 -->
+<section class="py-10 px-6">
+  <div class="max-w-6xl mx-auto rounded-2xl overflow-hidden grid md:grid-cols-2 border border-[var(--line)]">
+    <div class="p-8">
+      <h3 class="text-2xl font-semibold mb-6 leading-snug">How much does it cost you to handle patients on WhatsApp and Instagram by hand?</h3>
+      <div class="mb-5">
+        <div class="flex justify-between text-sm mb-2"><span>Time spent per patient message (WhatsApp + Instagram)</span><span class="font-mono text-red-500" id="c2-time-label">8 min</span></div>
+        <input type="range" min="0" max="30" value="8" id="c2-time" />
+      </div>
+      <div class="mb-5">
+        <div class="flex justify-between text-sm mb-2"><span>Patient messages per week across both channels</span><span class="font-mono text-red-500" id="c2-queries-label">250 / week</span></div>
+        <input type="range" min="0" max="500" value="250" id="c2-queries" />
+      </div>
+      <div>
+        <div class="flex justify-between text-sm mb-2"><span>Internal cost per hour</span><span class="font-mono text-red-500" id="c2-rate-label">25 DH/h</span></div>
+        <input type="range" min="0" max="60" value="25" id="c2-rate" />
+      </div>
+    </div>
+    <div class="cost-panel p-8 flex flex-col justify-center">
+      <p class="text-xs tracking-widest font-mono mb-2">ANNUAL OPERATING COST</p>
+      <p class="text-5xl font-bold mb-3" id="c2-total">43,333 DH</p>
+      <p class="text-sm text-white/80 leading-relaxed mb-4">Time spent responding manually to patient messages on WhatsApp and Instagram, throughout the year.</p>
+      <div class="border-t border-white/20 pt-3 text-xs font-mono text-white/70" id="c2-formula">8min × 250/week × 52 × 25 DH/h</div>
+    </div>
+  </div>
+</section>
+
+<!-- START TO FINISH -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-16 px-6">
+  <p class="eyebrow text-center mb-8">Start to finish</p>
+  <div class="max-w-6xl mx-auto grid sm:grid-cols-5 gap-4">
+    <div class="bg-gray-50 rounded-xl p-5">
+      <p class="text-[var(--blue)] font-mono text-sm mb-2">01</p>
+      <h4 class="font-semibold mb-2">Patient reaches out</h4>
+      <p class="text-xs text-[var(--muted)]">The patient sends a message on WhatsApp or Instagram — day or night.</p>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-5">
+      <p class="text-[var(--blue)] font-mono text-sm mb-2">02</p>
+      <h4 class="font-semibold mb-2">Salma AI responds</h4>
+      <p class="text-xs text-[var(--muted)]">The assistant answers instantly: services, pricing, availability and opening hours, 24/7.</p>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-5">
+      <p class="text-[var(--blue)] font-mono text-sm mb-2">03</p>
+      <h4 class="font-semibold mb-2">Appointment booked</h4>
+      <p class="text-xs text-[var(--muted)]">Salma AI checks the calendar and confirms the appointment directly in the conversation.</p>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-5">
+      <p class="text-[var(--blue)] font-mono text-sm mb-2">04</p>
+      <h4 class="font-semibold mb-2">Reminder sent automatically</h4>
+      <p class="text-xs text-[var(--muted)]">The patient receives a reminder 24h and 2h before the appointment — no manual action needed.</p>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-5">
+      <p class="text-[var(--blue)] font-mono text-sm mb-2">05</p>
+      <h4 class="font-semibold mb-2">Visit &amp; follow-up</h4>
+      <p class="text-xs text-[var(--muted)]">The patient arrives, the appointment is marked complete, and the record is saved in the CRM dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REAL COST -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-24 px-6 text-center">
+  <span class="inline-flex items-center gap-2 bg-red-50 text-red-500 text-sm font-medium px-4 py-1.5 rounded-full mb-6">
+    <span class="w-2 h-2 rounded-full bg-red-500"></span>The real cost
+  </span>
+  <h2 class="text-3xl sm:text-4xl font-semibold max-w-2xl mx-auto mb-8">Every year, by hand, this is what slips through your fingers.</h2>
+  <p class="text-6xl sm:text-7xl font-extrabold text-red-600 mb-6">82,333 DH<span class="text-2xl text-[var(--muted)] font-medium">/year</span></p>
+  <p class="text-[var(--muted)] max-w-xl mx-auto leading-relaxed">
+    The sum of both calculators above — manual appointment management and manual patient messaging on WhatsApp and Instagram — based on your own numbers.
+  </p>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="py-16 px-6">
+  <div class="max-w-2xl mx-auto text-center mb-14">
+    <p class="eyebrow mb-4">How we work</p>
+    <h2 class="text-4xl sm:text-5xl font-semibold mb-6">Implementation methodology</h2>
+    <p class="text-[var(--muted)] leading-relaxed">
+      Three weeks of tailored work, with a weekly check-in to review progress, adjust and validate.
+    </p>
+  </div>
+  <div class="max-w-3xl mx-auto relative">
+    <div class="week-card mb-0">
+      <p class="eyebrow mb-1">Week</p>
+      <p class="text-4xl font-bold text-[var(--blue)] mb-2">01</p>
+      <h4 class="text-lg font-semibold mb-1">Discovery &amp; setup</h4>
+      <p class="text-sm text-[var(--muted)]">We audit your current patient communication flow, configure Salma AI with your services, pricing and tone, and connect your WhatsApp and Instagram accounts.</p>
+    </div>
+    <div class="flex justify-center"><span class="block w-2 h-2 rounded-full bg-[var(--blue)] my-2"></span></div>
+    <div class="week-card mb-0">
+      <p class="eyebrow mb-1">Week</p>
+      <p class="text-4xl font-bold text-[var(--blue)] mb-2">02</p>
+      <h4 class="text-lg font-semibold mb-1">Build &amp; integration</h4>
+      <p class="text-sm text-[var(--muted)]">We build the CRM dashboard, set up automated reminders, connect the calendar and run the first real patient conversations through the system.</p>
+    </div>
+    <div class="flex justify-center"><span class="block w-2 h-2 rounded-full bg-[var(--blue)] my-2"></span></div>
+    <div class="week-card">
+      <p class="eyebrow mb-1">Week</p>
+      <p class="text-4xl font-bold text-[var(--blue)] mb-2">03</p>
+      <h4 class="text-lg font-semibold mb-1">Testing &amp; handover</h4>
+      <p class="text-sm text-[var(--muted)]">We test with real patients, fine-tune the AI responses, train your team on the dashboard and hand over a fully operational system.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BONUSES -->
+<section class="py-16 px-6">
+  <div class="max-w-2xl mx-auto text-center mb-12">
+    <p class="eyebrow mb-4">Included at no extra cost</p>
+    <h2 class="text-4xl sm:text-5xl font-semibold mb-4">Included bonuses</h2>
+    <p class="text-[var(--muted)]">Extras included in the implementation at no additional cost.</p>
+  </div>
+
+  <div class="max-w-3xl mx-auto rounded-2xl p-10 text-center mb-6" style="background:linear-gradient(180deg,var(--green-bg),#fff);border:1px solid #d1fae5;">
+    <span class="badge mx-auto mb-4">★ Star bonus · included free</span>
+    <h3 class="text-3xl font-semibold mb-6">Professional website for your clinic</h3>
+    <button class="bg-green-500 text-white font-bold text-sm px-8 py-3 rounded-xl tracking-wide mb-6">FREE</button>
+    <p class="text-[var(--muted)] max-w-xl mx-auto leading-relaxed mb-4">
+      A professional website for your clinic — services, pricing, opening hours, location and direct WhatsApp and Instagram contact — ready to be found on Google and bring in new patients. Included completely free.
+    </p>
+    <p class="text-sm text-green-600 font-mono">Value 1,500 DH · included at no cost</p>
+  </div>
+
+  <div class="max-w-3xl mx-auto grid md:grid-cols-2 gap-5 mb-6">
+    <div class="border border-[var(--line)] rounded-2xl p-7 text-center">
+      <span class="inline-flex w-10 h-10 items-center justify-center rounded-lg bg-gray-100 text-gray-500 font-bold mb-4">+</span>
+      <h4 class="font-semibold text-lg mb-4">Internal AI assistant for the team</h4>
+      <button class="bg-green-500 text-white font-bold text-sm px-8 py-2.5 rounded-xl mb-3">FREE</button>
+      <p class="text-xs text-green-600 font-mono mb-4">Value 850 DH · included at no cost</p>
+      <p class="text-sm text-[var(--muted)] leading-relaxed mb-4">An internal chatbot so your receptionist can instantly look up patient info, appointment history and availability, without searching manually.</p>
+      <div class="flex gap-2 justify-center">
+        <span class="text-xs border border-[var(--line)] rounded-full px-3 py-1 text-[var(--muted)]">Internal</span>
+        <span class="text-xs border border-[var(--line)] rounded-full px-3 py-1 text-[var(--muted)]">Receptionist</span>
+      </div>
+    </div>
+    <div class="rounded-2xl p-7 text-center" style="background:linear-gradient(180deg,var(--green-bg),#fff);border:1px solid #d1fae5;">
+      <span class="inline-flex w-10 h-10 items-center justify-center rounded-lg bg-green-500 text-white font-bold mb-4">+</span>
+      <h4 class="font-semibold text-lg mb-4">Self-service AI customization</h4>
+      <button class="bg-green-500 text-white font-bold text-sm px-8 py-2.5 rounded-xl mb-3">FREE</button>
+      <p class="text-xs text-green-600 font-mono mb-4">Value 1,200 DH · included at no cost</p>
+      <p class="text-sm text-[var(--muted)] leading-relaxed mb-4">You'll be able to adjust Salma AI's tone, responses and services yourself, without depending on us for every change.</p>
+      <div class="flex gap-2 justify-center">
+        <span class="text-xs border border-[var(--line)] rounded-full px-3 py-1 text-[var(--muted)]">Autonomy</span>
+        <span class="text-xs border border-[var(--line)] rounded-full px-3 py-1 text-[var(--muted)]">AI</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-center text-sm text-[var(--muted)] mb-16">
+    Total bonus value: <span class="text-green-600 font-semibold">3,550 DH</span> · included at no cost in the implementation
+  </p>
+
+  <div class="max-w-3xl mx-auto rounded-2xl p-8 flex items-start gap-6 guarantee-glow" style="background:linear-gradient(180deg,var(--green-bg),#fff);border:1px solid #d1fae5;">
+    <div class="shrink-0 w-20 h-20 rounded-full border-2 border-green-500 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-green-600 leading-none">30</span>
+      <span class="text-[10px] tracking-widest text-green-600">DAYS</span>
+    </div>
+    <div>
+      <h4 class="text-lg font-semibold mb-1">Results guaranteed — or we work for free</h4>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">We guarantee a minimum of 10 additional confirmed appointments in your first full month. If the target isn't reached, we continue optimizing at no charge for up to 60 extra days. Month 2 is only billed once the objective is confirmed in the dashboard.</p>
+    </div>
+  </div>
+  <div class="mt-6 py-3 border-t border-[var(--line)] text-center text-xs text-[#6b7280] bg-[#f9fafb] rounded-xl">
+    Moroccan law compliant · COC &nbsp;·&nbsp; Patient data protected · Law 09-08 / CNDP &nbsp;·&nbsp; Registered auto-entrepreneur · RNAE AE-260513-223749
+  </div>
+</section>
+
+<!-- INVESTMENT -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-16 px-6">
+  <div class="max-w-3xl mx-auto border border-[var(--line)] rounded-2xl p-8">
+    <p class="eyebrow text-center mb-8">Investment</p>
+    <div class="grid md:grid-cols-2 gap-px bg-[var(--line)] rounded-xl overflow-hidden mb-8">
+      <div class="bg-gray-50 p-8 text-center">
+        <p class="eyebrow mb-3">SETUP</p>
+        <p class="text-4xl font-bold text-green-600 mb-2">15,000 DH</p>
+        <p class="text-sm text-[var(--muted)]">One-time payment · complete system</p>
+      </div>
+      <div class="bg-gray-50 p-8 text-center">
+        <p class="eyebrow mb-3">MONTHLY</p>
+        <p class="text-4xl font-bold text-green-600 mb-2">1,500 DH<span class="text-lg text-[var(--muted)]">/month</span></p>
+        <p class="text-sm text-[var(--muted)]">Ongoing operation &amp; continuous improvement</p>
+      </div>
+    </div>
+    <ul class="space-y-3 text-center mb-6">
+      <li class="text-sm"><span class="text-green-500 font-bold mr-2">+</span>Phase 1: CRM dashboard with appointment management</li>
+      <li class="text-sm"><span class="text-green-500 font-bold mr-2">+</span>Phase 2: Salma AI on WhatsApp and Instagram, 24/7</li>
+      <li class="text-sm"><span class="text-green-500 font-bold mr-2">+</span>Professional website for the clinic, included free</li>
+      <li class="text-sm"><span class="text-green-500 font-bold mr-2">+</span>Priority support during the 3-week implementation</li>
+    </ul>
+    <p class="text-center text-xs text-[var(--muted)]">Setup payment can be split · no long-term commitment on monthly plan</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<div class="section-sep max-w-5xl mx-auto my-2"></div>
+<section class="py-16 px-6">
+  <h1 class="text-4xl sm:text-5xl font-semibold text-center mb-10">Frequently asked questions</h1>
+  <div class="max-w-3xl mx-auto border-t border-[var(--line)]">
+    <details open class="border-b border-[var(--line)] py-5">
+      <summary class="flex items-center justify-between font-semibold text-lg">
+        Do I need to change how my clinic currently operates?
+        <span class="x-icon text-[var(--blue)] text-xl">✕</span>
+      </summary>
+      <p class="text-sm text-[var(--muted)] mt-3 leading-relaxed">
+        No. Salma AI adapts to your existing workflow — the same services, the same team. What changes is that patient messages are handled automatically and every appointment is tracked in one place.
+      </p>
+    </details>
+    <details open class="border-b border-[var(--line)] py-5">
+      <summary class="flex items-center justify-between font-semibold text-lg">
+        Does the AI feel impersonal to patients?
+        <span class="x-icon text-[var(--blue)] text-xl">✕</span>
+      </summary>
+      <p class="text-sm text-[var(--muted)] mt-3 leading-relaxed">
+        The tone is configured to match your clinic's identity: warm, professional and in the right language. Patients feel they're getting an immediate, caring response — and when needed, the conversation is handed to a person.
+      </p>
+    </details>
+    <details open class="border-b border-[var(--line)] py-5">
+      <summary class="flex items-center justify-between font-semibold text-lg">
+        Does it work on both WhatsApp and Instagram?
+        <span class="x-icon text-[var(--blue)] text-xl">✕</span>
+      </summary>
+      <p class="text-sm text-[var(--muted)] mt-3 leading-relaxed">
+        Yes. Salma AI handles messages on both channels simultaneously — same quality, same speed, whether the patient writes on WhatsApp or Instagram DM.
+      </p>
+    </details>
+    <details open class="border-b border-[var(--line)] py-5 ring-1 ring-gray-200 rounded-lg px-4 -mx-4">
+      <summary class="flex items-center justify-between font-semibold text-lg">
+        How fast can we go live?
+        <span class="x-icon text-[var(--blue)] text-xl">✕</span>
+      </summary>
+      <p class="text-sm text-[var(--muted)] mt-3 leading-relaxed">
+        The WhatsApp and Instagram assistant is live within the first week. The full CRM dashboard and reminder system are operational by the end of week 3.
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-[var(--line)] py-8 px-6" style="background:var(--surface)">
+  <div class="max-w-6xl mx-auto flex items-center justify-between text-sm">
+    <span class="font-semibold">Cabinet Dr. Ouail</span>
+    <span class="text-[var(--muted)]">Cabinet Dr. Ouail · Ovexor · 2026</span>
+  </div>
+</footer>
+
+<script>
+  // scroll progress bar
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // CRM tab switching
+  const tabs = document.querySelectorAll('#crm-nav .sidebar-item');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab.dataset.tab);
+      if (target) target.classList.remove('hidden');
+    });
+  });
+
+  // Calculator 1
+  function updateCalc1() {
+    const hours = +document.getElementById('c1-hours').value;
+    const rate = +document.getElementById('c1-rate').value;
+    document.getElementById('c1-hours-label').textContent = hours + ' h';
+    document.getElementById('c1-rate-label').textContent = rate + ' DH/h';
+    const total = Math.round(hours * 52 * rate);
+    document.getElementById('c1-total').textContent = total.toLocaleString('en-US') + ' DH';
+    document.getElementById('c1-formula').textContent = hours + 'h/week × 52 × ' + rate + ' DH/h';
+  }
+  document.getElementById('c1-hours').addEventListener('input', updateCalc1);
+  document.getElementById('c1-rate').addEventListener('input', updateCalc1);
+
+  // Calculator 2
+  function updateCalc2() {
+    const time = +document.getElementById('c2-time').value;
+    const queries = +document.getElementById('c2-queries').value;
+    const rate = +document.getElementById('c2-rate').value;
+    document.getElementById('c2-time-label').textContent = time + ' min';
+    document.getElementById('c2-queries-label').textContent = queries + ' / week';
+    document.getElementById('c2-rate-label').textContent = rate + ' DH/h';
+    const total = Math.round((time / 60) * queries * 52 * rate);
+    document.getElementById('c2-total').textContent = total.toLocaleString('en-US') + ' DH';
+    document.getElementById('c2-formula').textContent = time + 'min × ' + queries + '/week × 52 × ' + rate + ' DH/h';
+  }
+  document.getElementById('c2-time').addEventListener('input', updateCalc2);
+  document.getElementById('c2-queries').addEventListener('input', updateCalc2);
+  document.getElementById('c2-rate').addEventListener('input', updateCalc2);
+</script>
+</body>
+</html>
